@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Gabriel Ferreira · Terapeuta</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;1,9..144,300;1,9..144,400&family=Epilogue:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --bg:       #0B0907;
+      --bg2:      #0F0C0A;
+      --surface:  #161210;
+      --surface2: #1E1916;
+      --border:   #2A2320;
+      --warm:     #C4895A;
+      --warm2:    #E0AA78;
+      --muted:    #5E4E42;
+      --text:     #D4C4B4;
+      --text2:    #86726A;
+      --text3:    #4A3D36;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Epilogue', sans-serif;
+      font-weight: 300;
+      line-height: 1.75;
+      overflow-x: hidden;
+    }
+
+    /* Grain overlay */
+    body::after {
+      content: '';
+      position: fixed; inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 600 600' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+      opacity: 0.022; pointer-events: none; z-index: 900;
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--surface2); border-radius: 3px; }
+
+    /* ── NAV ── */
+    #nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 200;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1.25rem 2rem;
+      transition: background 0.5s, border-color 0.5s;
+      border-bottom: 1px solid transparent;
+    }
+    #nav.scrolled {
+      background: rgba(11,9,7,0.96);
+      backdrop-filter: blur(10px);
+      border-bottom-color: var(--border);
+    }
+    .nav-logo { font-family: 'Fraunces', serif; font-size: 0.95rem; letter-spacing: 0.05em; color: var(--warm2); }
+    .nav-links { display: flex; gap: 2rem; list-style: none; }
+    .nav-links a { font-size: 0.68rem; letter-spacing: 0.13em; text-transform: uppercase; color: var(--text2); text-decoration: none; transition: color 0.3s; }
+    .nav-links a:hover { color: var(--warm); }
+
+    /* ── Shared ── */
+    .eyebrow {
+      font-size: 0.6rem; letter-spacing: 0.28em; text-transform: uppercase;
+      color: var(--warm); margin-bottom: 1rem;
+      display: flex; align-items: center; gap: 0.75rem;
+    }
+    .eyebrow::before {
+      content: ''; display: inline-block; width: 30px; height: 1px;
+      background: var(--warm); opacity: 0.55; flex-shrink: 0;
+    }
+
+    .section-title {
+      font-family: 'Fraunces', serif; font-weight: 300;
+      font-size: clamp(1.85rem, 3.4vw, 2.75rem);
+      color: #EBE0D4; line-height: 1.2;
+    }
+    .section-title em { font-style: italic; color: var(--warm2); }
+
+    .hr-glow { border: none; height: 1px; background: linear-gradient(90deg, transparent, var(--warm), transparent); opacity: 0.2; }
+
+    .tag-chip {
+      display: inline-flex; align-items: center; gap: 0.4rem;
+      font-size: 0.6rem; letter-spacing: 0.14em; text-transform: uppercase;
+      border: 1px solid rgba(196,137,90,0.38); color: var(--warm);
+      padding: 0.28rem 0.75rem; border-radius: 2px;
+    }
+    .tag-chip::before { content: ''; width: 4px; height: 4px; border-radius: 50%; background: var(--warm); display: inline-block; }
+
+    .btn-gold {
+      display: inline-block;
+      font-size: 0.67rem; letter-spacing: 0.18em; text-transform: uppercase; font-weight: 500;
+      padding: 0.9rem 2.2rem; background: var(--warm); color: var(--bg);
+      border-radius: 2px; text-decoration: none; transition: background 0.3s, box-shadow 0.3s;
+    }
+    .btn-gold:hover { background: var(--warm2); box-shadow: 0 0 40px rgba(196,137,90,0.28); }
+
+    .btn-ghost {
+      display: inline-block;
+      font-size: 0.67rem; letter-spacing: 0.18em; text-transform: uppercase; font-weight: 400;
+      padding: 0.85rem 2rem; border: 1px solid var(--muted); color: var(--text2);
+      border-radius: 2px; text-decoration: none; margin-left: 1rem;
+      transition: border-color 0.3s, color 0.3s;
+    }
+    .btn-ghost:hover { border-color: var(--warm); color: var(--warm); }
+
+    /* ── HERO ── */
+    #hero {
+      min-height: 100vh; display: flex; align-items: center; justify-content: center;
+      text-align: center; padding: 7rem 1.5rem 5rem;
+      position: relative; overflow: hidden;
+    }
+    .hero-halo {
+      position: absolute; top: -8%; left: 50%; transform: translateX(-50%);
+      width: 880px; height: 880px; pointer-events: none;
+      background: radial-gradient(ellipse, rgba(196,137,90,0.07) 0%, transparent 62%);
+    }
+    .hero-fade {
+      position: absolute; bottom: 0; left: 0; right: 0; height: 220px;
+      background: linear-gradient(to top, var(--bg), transparent); pointer-events: none;
+    }
+    .hero-content { position: relative; z-index: 1; max-width: 52rem; margin: 0 auto; }
+
+    .hero-title {
+      font-family: 'Fraunces', serif; font-weight: 300;
+      font-size: clamp(2.5rem, 6.2vw, 5.2rem);
+      color: #EDE4D8; line-height: 1.1; margin-bottom: 1.75rem;
+    }
+    .hero-title em { font-style: italic; color: var(--warm2); }
+
+    .hero-sub {
+      font-size: clamp(0.88rem, 1.5vw, 1.03rem); color: var(--text2);
+      max-width: 40rem; margin: 0 auto 3rem; line-height: 1.9;
+    }
+
+    /* ── SOBRE ── */
+    #sobre { background: var(--bg2); padding: 7rem 1.5rem; }
+    .sobre-grid {
+      max-width: 68rem; margin: 0 auto;
+      display: grid; grid-template-columns: 1fr; gap: 4rem; align-items: start;
+    }
+    @media (min-width: 860px) { .sobre-grid { grid-template-columns: 360px 1fr; } }
+    .sobre-sticky { position: sticky; top: 7rem; }
+    .sobre-quote {
+      font-family: 'Fraunces', serif; font-style: italic;
+      font-size: clamp(1rem, 1.9vw, 1.25rem); color: var(--warm2);
+      border-left: 2px solid var(--warm); padding-left: 1.4rem;
+      margin: 2rem 0 2.5rem; line-height: 1.6; opacity: 0.82;
+    }
+    .sobre-p { font-size: 0.945rem; color: var(--text2); line-height: 1.92; margin-bottom: 1.35rem; }
+    .sobre-p strong { color: var(--text); font-weight: 400; }
+    .tags-row { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 2.25rem; }
+
+    /* ── CERTIFICAÇÃO ── */
+    #certificacao { background: var(--bg); padding: 6rem 1.5rem; }
+    .cert-inner { max-width: 68rem; margin: 0 auto; }
+    .cert-text { max-width: 36rem; margin: 0.65rem 0 0; font-size: 0.945rem; color: var(--text2); line-height: 1.88; }
+    .cert-frame {
+      max-width: 42rem; margin: 3.5rem auto 0;
+      border: 1px solid var(--border); border-radius: 3px; overflow: hidden;
+      box-shadow: 0 20px 80px rgba(0,0,0,0.65), 0 0 80px rgba(196,137,90,0.045);
+    }
+    .cert-frame img { width: 100%; height: auto; display: block; }
+
+    /* ── SERVIÇOS ── */
+    #servicos { background: var(--bg2); padding: 7rem 1.5rem; }
+    .servicos-inner { max-width: 68rem; margin: 0 auto; }
+    .servicos-sub { font-size: 0.945rem; color: var(--text2); max-width: 38rem; line-height: 1.88; margin-top: 0.65rem; }
+    .cards-row { display: grid; grid-template-columns: 1fr; gap: 1.2rem; margin-top: 4rem; }
+    @media (min-width: 700px) { .cards-row { grid-template-columns: repeat(3, 1fr); } }
+    .s-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 3px;
+      padding: 2.2rem 1.85rem; position: relative; overflow: hidden;
+      transition: transform 0.4s ease, border-color 0.4s;
+    }
+    .s-card::after {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+      background: linear-gradient(90deg, transparent, var(--warm), transparent);
+      opacity: 0; transition: opacity 0.4s;
+    }
+    .s-card:hover { transform: translateY(-5px); border-color: var(--muted); }
+    .s-card:hover::after { opacity: 1; }
+    .s-card-num { font-family: 'Fraunces', serif; font-size: 2.5rem; font-weight: 300; color: var(--text3); line-height: 1; margin-bottom: 1.3rem; }
+    .s-card-title { font-family: 'Fraunces', serif; font-size: 1.17rem; font-weight: 400; color: #EDE4D8; margin-bottom: 0.85rem; line-height: 1.3; }
+    .s-card-desc { font-size: 0.868rem; color: var(--text2); line-height: 1.87; margin-bottom: 2rem; }
+    .s-card-link {
+      font-size: 0.63rem; letter-spacing: 0.15em; text-transform: uppercase;
+      color: var(--warm); text-decoration: none; display: inline-block;
+      border-bottom: 1px solid rgba(196,137,90,0.28); padding-bottom: 2px;
+      transition: border-color 0.3s;
+    }
+    .s-card-link:hover { border-color: var(--warm); }
+
+    /* ── REFLEXÕES ── */
+    #reflexoes { background: var(--bg); padding: 7rem 1.5rem; }
+    .reflexoes-inner { max-width: 68rem; margin: 0 auto; }
+    .r-grid { display: grid; grid-template-columns: 1fr; gap: 1.2rem; margin-top: 3.5rem; }
+    @media (min-width: 700px) { .r-grid { grid-template-columns: repeat(3, 1fr); } }
+    .r-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 3px;
+      padding: 2.2rem 1.85rem; cursor: pointer;
+      transition: transform 0.4s ease, border-color 0.4s;
+    }
+    .r-card:hover { transform: translateY(-5px); border-color: var(--muted); }
+    .r-label { font-size: 0.58rem; letter-spacing: 0.22em; text-transform: uppercase; color: var(--warm); margin-bottom: 1rem; }
+    .r-heading { font-family: 'Fraunces', serif; font-size: 1.08rem; font-weight: 400; color: #EDE4D8; margin-bottom: 0.85rem; line-height: 1.35; }
+    .r-excerpt { font-size: 0.858rem; color: var(--text2); line-height: 1.85; margin-bottom: 2rem; }
+    .r-btn {
+      font-size: 0.63rem; letter-spacing: 0.15em; text-transform: uppercase;
+      color: var(--warm); background: none; border: none; cursor: pointer;
+      border-bottom: 1px solid rgba(196,137,90,0.28); padding-bottom: 2px;
+      transition: border-color 0.3s; font-family: 'Epilogue', sans-serif;
+    }
+    .r-btn:hover { border-color: var(--warm); }
+
+    /* ── CTA ── */
+    #cta { padding: 8rem 1.5rem; text-align: center; position: relative; overflow: hidden; }
+    .cta-halo {
+      position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%);
+      width: 700px; height: 700px; pointer-events: none;
+      background: radial-gradient(ellipse, rgba(196,137,90,0.065) 0%, transparent 65%);
+    }
+    .cta-inner { position: relative; z-index: 1; }
+    .cta-title {
+      font-family: 'Fraunces', serif; font-weight: 300;
+      font-size: clamp(1.9rem, 3.8vw, 3.1rem);
+      color: #EDE4D8; line-height: 1.2; max-width: 40rem; margin: 0 auto 1.2rem;
+    }
+    .cta-title em { font-style: italic; color: var(--warm2); }
+    .cta-sub { font-size: 0.945rem; color: var(--text2); max-width: 28rem; margin: 0 auto 2.75rem; line-height: 1.88; }
+
+    /* ── FOOTER ── */
+    footer { background: var(--bg); border-top: 1px solid var(--border); padding: 2.6rem 1.5rem; }
+    .footer-inner {
+      max-width: 68rem; margin: 0 auto;
+      display: flex; flex-direction: column; align-items: center; gap: 1.6rem; text-align: center;
+    }
+    @media (min-width: 680px) { .footer-inner { flex-direction: row; justify-content: space-between; text-align: left; } }
+    .footer-logo { font-family: 'Fraunces', serif; font-size: 0.98rem; color: var(--warm2); }
+    .footer-tag { font-size: 0.73rem; color: var(--text2); margin-top: 0.12rem; }
+    .footer-links { display: flex; align-items: center; gap: 1.5rem; flex-wrap: wrap; justify-content: center; }
+    .footer-links a { font-size: 0.7rem; letter-spacing: 0.07em; color: var(--text2); text-decoration: none; display: flex; align-items: center; gap: 0.42rem; transition: color 0.3s; }
+    .footer-links a:hover { color: var(--warm); }
+    .footer-copy { font-size: 0.66rem; color: var(--text3); }
+
+    /* ── MODAL ── */
+    .modal-wrap {
+      position: fixed; inset: 0; z-index: 500;
+      background: rgba(11,9,7,0.88); backdrop-filter: blur(8px);
+      display: flex; align-items: center; justify-content: center; padding: 1.5rem;
+      opacity: 0; pointer-events: none; transition: opacity 0.35s ease;
+    }
+    .modal-wrap.open { opacity: 1; pointer-events: auto; }
+    .modal-box {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 3px;
+      max-width: 620px; width: 100%; padding: 2.75rem; position: relative;
+      max-height: 88vh; overflow-y: auto;
+      transform: translateY(18px); transition: transform 0.35s ease;
+    }
+    .modal-wrap.open .modal-box { transform: translateY(0); }
+    .modal-box::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+      background: linear-gradient(90deg, transparent, var(--warm), transparent);
+    }
+    .modal-label { font-size: 0.58rem; letter-spacing: 0.22em; text-transform: uppercase; color: var(--warm); margin-bottom: 1rem; }
+    .modal-title { font-family: 'Fraunces', serif; font-weight: 300; font-size: 1.38rem; color: #EDE4D8; margin-bottom: 1.5rem; line-height: 1.3; }
+    .modal-body { font-size: 0.92rem; color: var(--text2); line-height: 1.92; }
+    .modal-body p + p { margin-top: 1.2rem; }
+    .modal-close {
+      position: absolute; top: 1.1rem; right: 1.1rem;
+      background: none; border: none; color: var(--muted); font-size: 1.25rem;
+      cursor: pointer; line-height: 1; transition: color 0.3s;
+    }
+    .modal-close:hover { color: var(--warm); }
+
+    /* ── Reveal ── */
+    .reveal { opacity: 0; transform: translateY(24px); transition: opacity 0.75s ease, transform 0.75s ease; }
+    .reveal.vis { opacity: 1; transform: none; }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav id="nav">
+  <div class="nav-logo">Gabriel Ferreira</div>
+  <ul class="nav-links">
+    <li><a href="#sobre">Sobre</a></li>
+    <li><a href="#servicos">Serviços</a></li>
+    <li><a href="#reflexoes">Reflexões</a></li>
+    <li><a href="#cta">Contato</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-halo"></div>
+  <div class="hero-fade"></div>
+  <div class="hero-content">
+    <p class="eyebrow reveal" style="justify-content:center;">Terapeuta &nbsp;·&nbsp; Atendimento Online</p>
+    <h1 class="hero-title reveal">
+      Você não precisa<br>entender tudo.<br>
+      <em>Precisa começar.</em>
+    </h1>
+    <p class="hero-sub reveal">
+      Um espaço onde a escuta vai fundo. Onde filosofia, sentido e amadurecimento se encontram para te ajudar a sair da inércia e a tomar as rédeas da sua própria história.
+    </p>
+    <div class="reveal">
+      <a href="https://wa.me/5535984468764?text=Ol%C3%A1%2C%20Gabriel.%20Gostaria%20de%20entender%20melhor%20como%20funciona%20a%20terapia%20online%20e%20agendar%20uma%20sess%C3%A3o." target="_blank" rel="noopener" class="btn-gold">Agendar uma Sessão</a>
+      <a href="#sobre" class="btn-ghost">Conhecer a Abordagem</a>
+    </div>
+  </div>
+</section>
+
+<!-- SOBRE -->
+<section id="sobre">
+  <div class="sobre-grid">
+    <div class="sobre-sticky reveal">
+      <p class="eyebrow">Sobre Mim</p>
+      <h2 class="section-title">Terapia não é conserto.<br><em>É revelação.</em></h2>
+      <div class="tags-row">
+        <span class="tag-chip">Viktor Frankl</span>
+        <span class="tag-chip">Ítalo Marsili</span>
+      </div>
+    </div>
+    <div class="reveal">
+      <blockquote class="sobre-quote">
+        "O sentido não é dado. É conquistado no enfrentamento honesto da própria vida."
+      </blockquote>
+      <p class="sobre-p">
+        Sou Gabriel Ferreira, terapeuta certificado pelo método de Ítalo Marsili, com formação enraizada na antropologia filosófica clássica. Minha prática nasce da convicção de que o sofrimento humano raramente é apenas sintoma quase sempre é um convite ao crescimento.
+      </p>
+      <p class="sobre-p">
+        Trabalho com as <strong>12 Camadas da Personalidade</strong> como mapa de compreensão do amadurecimento humano, integrando a visão de <strong>Viktor Frankl</strong> sobre o sentido da vida, a busca de significado e a responsabilidade diante da existência.
+      </p>
+      <p class="sobre-p">
+        Aqui, não fazemos anamnese pela anamnese. A escuta é qualificada: ela lê o que está nas entrelinhas, reconhece o padrão que se repete e aponta o caminho que você ainda não viu.
+      </p>
+      <p style="margin-top: 2rem; font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--warm);">
+        Atendimento 100% Online &nbsp;·&nbsp; Para todo o Brasil
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- CERTIFICAÇÃO -->
+<section id="certificacao">
+  <div class="cert-inner">
+    <hr class="hr-glow" style="margin-bottom: 4rem;"/>
+    <div class="reveal">
+      <p class="eyebrow">Formação e Autoridade</p>
+      <h2 class="section-title" style="margin-bottom: 0.65rem;"><em>Certificação</em> Ítalo Marsili</h2>
+      <p class="cert-text">
+        Formação multidisciplinar prática englobando Psicopatologia, Filosofia, Nutrição, Artes Cênicas e Moda aplicadas ao desenvolvimento humano.
+      </p>
+    </div>
+    <div class="cert-frame reveal">
+      <img
+        src="https://i.postimg.cc/nhcd28Rs/Certificado-Italo-Marsili.png"
+        alt="Certificado Ítalo Marsili — Gabriel Ferreira Terapeuta"
+        loading="lazy"
+      />
+    </div>
+    <hr class="hr-glow" style="margin-top: 4rem;"/>
+  </div>
+</section>
+
+<!-- SERVIÇOS -->
+<section id="servicos">
+  <div class="servicos-inner">
+    <div class="reveal">
+      <p class="eyebrow">Serviços</p>
+      <h2 class="section-title">Ninguém faz<br>isso por <em>você.</em></h2>
+      <p class="servicos-sub">
+        Atendo adultos que reconhecem que a mudança começa em si mesmos. O setting é online; a profundidade e a exigência, reais.
+      </p>
+    </div>
+    <div class="cards-row">
+      <div class="s-card reveal">
+        <div class="s-card-num">01</div>
+        <h3 class="s-card-title">Psicoterapia<br>para Adultos</h3>
+        <p class="s-card-desc">Para quem sente que está vivendo no automático, carregando ansiedade, conflitos relacionais ou uma insatisfação que não tem nome. Trabalhamos o presente com o olho no sentido.</p>
+        <a href="https://wa.me/5535984468764?text=Ol%C3%A1%2C%20Gabriel.%20Gostaria%20de%20entender%20melhor%20como%20funciona%20a%20terapia%20online%20e%20agendar%20uma%20sess%C3%A3o." target="_blank" rel="noopener" class="s-card-link">Saiba Mais →</a>
+      </div>
+      <div class="s-card reveal">
+        <div class="s-card-num">02</div>
+        <h3 class="s-card-title">Busca de<br>Sentido</h3>
+        <p class="s-card-desc">Para quem sente que a vida perdeu direção ou nunca teve uma clara. Trabalhamos a responsabilidade, os valores e o projeto existencial do adulto que deseja amadurecer de verdade.</p>
+        <a href="https://wa.me/5535984468764?text=Ol%C3%A1%2C%20Gabriel.%20Gostaria%20de%20entender%20melhor%20como%20funciona%20a%20terapia%20online%20e%20agendar%20uma%20sess%C3%A3o." target="_blank" rel="noopener" class="s-card-link">Saiba Mais →</a>
+      </div>
+      <div class="s-card reveal">
+        <div class="s-card-num">03</div>
+        <h3 class="s-card-title">Desenvolvimento<br>Pessoal</h3>
+        <p class="s-card-desc">Para quem não está em crise, mas sente que pode ir mais fundo. Crescer de dentro pra fora, com método, filosofia e uma visão de ser humano que vai além do óbvio.</p>
+        <a href="https://wa.me/5535984468764?text=Ol%C3%A1%2C%20Gabriel.%20Gostaria%20de%20entender%20melhor%20como%20funciona%20a%20terapia%20online%20e%20agendar%20uma%20sess%C3%A3o." target="_blank" rel="noopener" class="s-card-link">Saiba Mais →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- REFLEXÕES -->
+<section id="reflexoes">
+  <div class="reflexoes-inner">
+    <div class="reveal">
+      <p class="eyebrow">Reflexões</p>
+      <h2 class="section-title">Para ler, sentir<br>e <em>pensar.</em></h2>
+    </div>
+    <div class="r-grid">
+      <div class="r-card reveal" onclick="openModal('logoterapia')">
+        <p class="r-label">Logoterapia · Frankl</p>
+        <h3 class="r-heading">A diferença entre sofrer e desperdiçar o sofrimento</h3>
+        <p class="r-excerpt">A dor faz parte da condição humana. O desespero, não. A diferença está no que você faz com o que te atravessa.</p>
+        <button class="r-btn">Ler →</button>
+      </div>
+      <div class="r-card reveal" onclick="openModal('amadurecimento')">
+        <p class="r-label">As 12 Camadas · Ítalo Marsili</p>
+        <h3 class="r-heading">Por que você continua repetindo os mesmos padrões?</h3>
+        <p class="r-excerpt">O ciclo não se quebra por acaso. Ele exige algo que a maioria evita: olhar para a realidade sem ilusões.</p>
+        <button class="r-btn">Ler →</button>
+      </div>
+      <div class="r-card reveal" onclick="openModal('responsabilidade')">
+        <p class="r-label">Responsabilidade · Projeto de Vida</p>
+        <h3 class="r-heading">A vida não te deve um propósito</h3>
+        <p class="r-excerpt">O propósito não é algo que você encontra. É algo que você constrói, ato a ato, escolha a escolha.</p>
+        <button class="r-btn">Ler →</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section id="cta">
+  <div class="cta-halo"></div>
+  <div class="cta-inner">
+    <p class="eyebrow reveal" style="justify-content:center;">Próximo Passo</p>
+    <h2 class="cta-title reveal">
+      A sessão começa quando você decide que<br>
+      <em>a inércia termina aqui.</em>
+    </h2>
+    <p class="cta-sub reveal">Atendimento online, para todo o Brasil. Com presença real de quem está do outro lado.</p>
+    <div class="reveal">
+      <a href="https://wa.me/5535984468764?text=Ol%C3%A1%2C%20Gabriel.%20Gostaria%20de%20entender%20melhor%20como%20funciona%20a%20terapia%20online%20e%20agendar%20uma%20sess%C3%A3o." target="_blank" rel="noopener" class="btn-gold">Falar com Gabriel no WhatsApp</a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div>
+      <div class="footer-logo">Gabriel Ferreira</div>
+      <div class="footer-tag">Terapeuta &nbsp;·&nbsp; Atendimento Online</div>
+    </div>
+    <div class="footer-links">
+      <a href="https://www.instagram.com/gabrielferreiraterapeuta?igsh=Mmc3dWwwYjhrdjVn" target="_blank" rel="noopener">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="2" width="20" height="20" rx="5"/>
+          <circle cx="12" cy="12" r="4"/>
+          <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/>
+        </svg>
+        @gabrielferreiraterapeuta
+      </a>
+      <a href="https://wa.me/5535984468764?text=Ol%C3%A1%2C%20Gabriel.%20Gostaria%20de%20entender%20melhor%20como%20funciona%20a%20terapia%20online%20e%20agendar%20uma%20sess%C3%A3o." target="_blank" rel="noopener">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
+        </svg>
+        WhatsApp
+      </a>
+    </div>
+    <div class="footer-copy">© 2025 Gabriel Ferreira · Todos os direitos reservados</div>
+  </div>
+</footer>
+
+<!-- MODAIS -->
+
+<div class="modal-wrap" id="m-logoterapia" onclick="closeOnBg(event,'logoterapia')">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeModal('logoterapia')">✕</button>
+    <p class="modal-label">Logoterapia · Viktor Frankl</p>
+    <h2 class="modal-title">A diferença entre sofrer e desperdiçar o sofrimento</h2>
+    <div class="modal-body">
+      <p>Viktor Frankl, em sua vivência nos campos de concentração, percebeu algo fundamental: o sofrimento faz parte da condição humana, mas o desespero não. Desespero é o sofrimento sem sentido. Desperdiçar o sofrimento é passar por uma dor e sair dela exatamente como entrou ou pior, ressentido e na posição de vítima.</p>
+      <p>A Logoterapia nos ensina que, quando não podemos mudar uma situação que nos causa dor, somos desafiados a mudar a nós mesmos. O sofrimento ganha sentido quando se torna uma forja, quando nos molda para sermos pessoas mais fortes, virtuosas e capazes de suportar o peso da realidade sem perder a esperança.</p>
+      <p>A terapia não serve para eliminar a dor da sua vida, mas para impedir que você a desperdice.</p>
+    </div>
+  </div>
+</div>
+
+<div class="modal-wrap" id="m-amadurecimento" onclick="closeOnBg(event,'amadurecimento')">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeModal('amadurecimento')">✕</button>
+    <p class="modal-label">As 12 Camadas · Ítalo Marsili</p>
+    <h2 class="modal-title">Por que você continua repetindo os mesmos padrões?</h2>
+    <div class="modal-body">
+      <p>É comum olhar para a própria vida e perceber um ciclo que não se quebra: os mesmos erros nos relacionamentos, a mesma procrastinação no trabalho, a mesma angústia ao fim do dia. Dentro da perspectiva das 12 Camadas da Personalidade de Ítalo Marsili, isso acontece porque você está operando em uma camada inferior, reagindo ao mundo com base em afetos básicos, buscando apenas aprovação externa ou fugindo constantemente do desconforto.</p>
+      <p>Amadurecer dói porque exige sair da posição de quem apenas reage à vida e passar para a posição de quem tem deveres. A repetição do padrão só é quebrada quando você olha para a realidade sem ilusões, abandona a fantasia e decide que o seu dever é maior do que a sua vontade de ficar confortável.</p>
+    </div>
+  </div>
+</div>
+
+<div class="modal-wrap" id="m-responsabilidade" onclick="closeOnBg(event,'responsabilidade')">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeModal('responsabilidade')">✕</button>
+    <p class="modal-label">Responsabilidade · Projeto de Vida</p>
+    <h2 class="modal-title">A vida não te deve um propósito</h2>
+    <div class="modal-body">
+      <p>Vivemos na era da ansiedade do propósito. Muitas pessoas paralisam a própria vida esperando que uma grande missão caia do céu ou que uma epifania resolva todas as suas angústias. A verdade antropológica é muito mais pé no chão: a vida não te deve um roteiro pronto. O propósito não é algo que você encontra escondido em algum lugar; é algo que você constrói por meio da ação, da ordem e da responsabilidade.</p>
+      <p>Isso começa no micro: na capacidade de cumprir seus deveres diários, de arcar com o peso das suas escolhas e de ser útil para quem está ao seu redor. Quando você assume a responsabilidade pelo que está bem na sua frente, o sentido da vida deixa de ser um mistério paralisante e passa a ser a sua própria biografia sendo escrita pelas suas atitudes.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+  /* Nav scroll */
+  const nav = document.getElementById('nav');
+  window.addEventListener('scroll', () => nav.classList.toggle('scrolled', window.scrollY > 50));
+
+  /* Scroll reveal */
+  const obs = new IntersectionObserver((entries) => {
+    entries.forEach((e, i) => {
+      if (e.isIntersecting) {
+        setTimeout(() => e.target.classList.add('vis'), i * 70);
+        obs.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+
+  /* Modal */
+  function openModal(id) {
+    document.getElementById('m-' + id).classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeModal(id) {
+    document.getElementById('m-' + id).classList.remove('open');
+    document.body.style.overflow = '';
+  }
+  function closeOnBg(e, id) {
+    if (e.target === e.currentTarget) closeModal(id);
+  }
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      document.querySelectorAll('.modal-wrap.open').forEach(m => m.classList.remove('open'));
+      document.body.style.overflow = '';
+    }
+  });
+</script>
+</body>
+</html>
